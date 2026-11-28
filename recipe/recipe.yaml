@@ -2,7 +2,7 @@ schema_version: 1
 
 context:
   name: tesseract
-  version: "5.5.4"
+  version: "5.5.5"
 
 package:
   name: ${{ name|lower }}
@@ -10,15 +10,16 @@ package:
 
 source:
   - url: https://github.com/tesseract-ocr/${{ name }}/archive/${{ version }}.tar.gz
-    sha256: a8dbf8b8c8ee427ff6ad1d99116502feaf59440af1adb893caf60a6576826cf4
+    sha256: b02cf6f37cfc95be5bf7e4b2d39e51997b1ac41f7beb4e2bd16777bb67561c79
     target_directory: tesseract
+    patches:
+      - patches/0001-msvc-arm64-neon-guard.patch
   - url: https://github.com/tesseract-ocr/tessdata_fast/archive/4.1.0.tar.gz
     sha256: d0e3bb6f3b4e75748680524a1d116f2bfb145618f8ceed55b279d15098a530f9
     target_directory: tessdata_fast
 
 build:
   number: 0
-  skip: win and vc<14
 
 requirements:
   build:
@@ -37,16 +38,11 @@ requirements:
         - cmake
         - ninja
   host:
-    - giflib
+    - leptonica
     - libarchive
     - libcurl
-    - libjpeg-turbo
-    - leptonica
-    - libpng
     - libtiff
-    - libwebp
-    - openjpeg
-    - liblzma-devel
+    # provides zlib.pc, needed by the Requires.private of libcurl.pc
     - zlib
     - if: osx
       then:
@@ -62,6 +58,7 @@ tests:
       - tesseract --help
       - tesseract --list-langs
       - tesseract eurotext.tif outputbase
+      - tesseract eurotext.tif outputpdf pdf
       - tesseract --version
       - if: osx
         then:
@@ -69,8 +66,33 @@ tests:
       - if: win
         then:
           - tesseract --version 2>&1 | findstr /C:"Found libarchive" >nul
+          - tesseract --version 2>&1 | findstr /C:"Found libcurl" >nul
+          - tesseract eurotext.tif stdout | findstr /C:"brown" >nul
+          - if not exist outputpdf.pdf exit 1
         else:
           - tesseract --version 2>&1 | grep -q 'Found libarchive'
+          - tesseract --version 2>&1 | grep -q 'Found libcurl'
+          - tesseract eurotext.tif stdout | grep -q brown
+          - test -f outputpdf.pdf
+  - package_contents:
+      include:
+        - tesseract/baseapi.h
+      bin:
+        - tesseract
+      lib:
+        - if: unix
+          then:
+            - tesseract
+      files:
+        - share/tessdata/eng.traineddata
+        - share/tessdata/pdf.ttf
+        - share/tessdata/configs/pdf
+        - share/tessdata/tessconfigs/batch
+        - etc/conda/env_vars.d/tesseract.json
+        - if: win
+          then:
+            - Library/lib/tesseract.lib
+            - Library/bin/tesseract*.dll
 
 about:
   license: Apache-2.0
