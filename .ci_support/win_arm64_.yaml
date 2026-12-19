@@ -12,27 +12,13 @@ cxx_compiler:
 - vs
 cxx_compiler_version:
 - '2022'
-giflib:
-- '6'
 libarchive:
 - '3.8'
 libcurl:
 - '8'
-libjpeg_turbo:
-- '3'
-liblzma_devel:
-- '5'
-libpng:
-- '1.6'
 libtiff:
 - '4.7'
-libwebp:
-- '1'
-openjpeg:
-- '2'
 target_platform:
 - win-arm64
-vc:
-- '14'
 zlib:
 - '1'
