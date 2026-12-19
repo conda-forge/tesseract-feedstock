@@ -12,8 +12,6 @@ source:
   - url: https://github.com/tesseract-ocr/${{ name }}/archive/${{ version }}.tar.gz
     sha256: 0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd
     target_directory: tesseract
-    patches:
-      - patches/0001-msvc-arm64-neon-guard.patch
   - url: https://github.com/tesseract-ocr/tessdata_fast/archive/4.1.0.tar.gz
     sha256: d0e3bb6f3b4e75748680524a1d116f2bfb145618f8ceed55b279d15098a530f9
     target_directory: tessdata_fast
